@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run sfml_exercise",
+      "detail": "Build and run the app (Ctrl+Shift+B)",
+      "type": "cmake",
+      "command": "build",
+      "targets": ["run"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build sfml_exercise",
+      "type": "cmake",
+      "command": "build",
+      "targets": ["sfml_exercise"],
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

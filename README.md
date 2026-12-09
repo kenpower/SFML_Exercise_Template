@@ -17,24 +17,44 @@ sprite with the arrow keys and close the window to quit.
 On Windows, install Visual Studio with the **Desktop development with C++**
 workload. On macOS, install the Xcode command line tools.
 
-## Build, run and test
+## Run it
 
-From the repository folder, on Linux, macOS or Windows:
+The first configure downloads and builds SFML, which takes a few minutes.
+After that, each IDE builds and runs the app with one action:
+
+| Environment | Open | Run |
+| --- | --- | --- |
+| **Visual Studio** | File → Open → Folder | Pick `sfml_exercise.exe` as the startup item once, then **F5** |
+| **VS Code** | Open the folder; install the recommended extensions when asked | **Ctrl+Shift+B** to run, **F5** to debug |
+| **CLion** | Open the folder; enable the **Debug** CMake preset if asked | **Shift+F10** with the `sfml_exercise` configuration |
+| **Vim / terminal** | `cd` into the folder | `make` (or `:make` in Vim) |
+
+Without `make`, use CMake directly:
 
 ```sh
-cmake -S . -B build
-cmake --build build --config Debug
-ctest --test-dir build -C Debug --output-on-failure
+cmake --preset debug
+cmake --build --preset debug --target run
+ctest --preset debug
 ```
 
-Run `build/sfml_exercise` on Linux/macOS, or `build/Debug/sfml_exercise.exe`
-with Visual Studio. Other generators may put the executable in a different
-location. The sprite image is loaded from this source folder, so keep the
-repository in place when running the executable.
+In VS Code, F5 uses the first debug configuration, which is the Windows one.
+On Linux or macOS, pick **Debug sfml_exercise (Linux/macOS)** once in the Run
+and Debug view. `make test` runs the tests, and so does **CMake: Run Tests** in
+VS Code. Visual Studio's Test Explorer shows them when the Google Test adapter
+is installed.
 
-In Visual Studio, you can also open the folder directly, build the
-`sfml_exercise` target and run or debug it. Google Test tests appear in Test
-Explorer when the Google Test adapter is installed.
+The executable is always built at `build/bin/sfml_exercise` (`.exe` on
+Windows). It loads the sprite image from this source folder, so keep the
+repository in place when running it.
+
+## How it works
+
+- `CMakePresets.json` defines a `debug` preset that builds into `build/`.
+  Visual Studio, VS Code and CLion all read it.
+- The CMake `run` target builds the app and then starts it. The Makefile and
+  the VS Code build task both use it.
+- `.vscode/` holds the VS Code tasks, debug configurations and recommended
+  extensions. `.run/` holds the CLion run configuration.
 
 ## Dependencies
 

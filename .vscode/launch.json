@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug sfml_exercise (Windows)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/bin/sfml_exercise.exe",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "preLaunchTask": "Build sfml_exercise"
+    },
+    {
+      "name": "Debug sfml_exercise (Linux/macOS)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/bin/sfml_exercise",
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "osx": { "MIMode": "lldb" },
+      "preLaunchTask": "Build sfml_exercise"
+    }
+  ]
+}

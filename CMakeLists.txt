@@ -44,6 +44,23 @@ if(BUILD_APP)
     target_link_libraries(sfml_exercise PRIVATE SFML::Graphics)
     target_compile_definitions(sfml_exercise PRIVATE
         "ASSET_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets\"")
+    # Put the executable at <build>/bin for every generator (the generator
+    # expression stops multi-config generators adding a Debug/ subfolder), so
+    # IDE launch configurations can use one fixed path.
+    set_target_properties(sfml_exercise PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_BINARY_DIR}/bin>")
+
+    # `cmake --build <dir> --target run` builds and starts the app from any IDE
+    # or terminal.
+    add_custom_target(run
+        COMMAND sfml_exercise
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        USES_TERMINAL
+        VERBATIM)
+    add_dependencies(run sfml_exercise)
+
+    # Generated Visual Studio solutions start the app on F5.
+    set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT sfml_exercise)
 endif()
 
 if(BUILD_TESTING)
