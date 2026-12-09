@@ -1,0 +1,74 @@
+cmake_minimum_required(VERSION 3.24)
+project(sfml_exercise LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(BUILD_APP "Build the SFML application" ON)
+include(CTest)
+include(FetchContent)
+
+set(SFML_SOURCE AUTO CACHE STRING "SFML source: AUTO, SYSTEM, or FETCH")
+set_property(CACHE SFML_SOURCE PROPERTY STRINGS AUTO SYSTEM FETCH)
+set(GTEST_SOURCE AUTO CACHE STRING "Google Test source: AUTO, SYSTEM, or FETCH")
+set_property(CACHE GTEST_SOURCE PROPERTY STRINGS AUTO SYSTEM FETCH)
+
+if(BUILD_APP)
+    if(NOT SFML_SOURCE MATCHES "^(AUTO|SYSTEM|FETCH)$")
+        message(FATAL_ERROR "SFML_SOURCE must be AUTO, SYSTEM, or FETCH")
+    endif()
+    if(NOT SFML_SOURCE STREQUAL "FETCH")
+        find_package(SFML 3 COMPONENTS Graphics QUIET)
+        if(NOT SFML_FOUND AND NOT DEFINED SFML_STATIC_LIBRARIES AND NOT TARGET SFML::System)
+            set(SFML_STATIC_LIBRARIES ON)
+            find_package(SFML 3 COMPONENTS Graphics QUIET)
+        endif()
+    endif()
+    if(NOT SFML_FOUND OR SFML_SOURCE STREQUAL "FETCH")
+        if(SFML_SOURCE STREQUAL "SYSTEM")
+            message(FATAL_ERROR "SFML 3 not found. Set SFML_DIR or CMAKE_PREFIX_PATH.")
+        endif()
+        set(SFML_BUILD_AUDIO OFF CACHE BOOL "" FORCE)
+        set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
+        set(SFML_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+        set(SFML_BUILD_DOC OFF CACHE BOOL "" FORCE)
+        FetchContent_Declare(SFML
+            GIT_REPOSITORY https://github.com/SFML/SFML.git
+            GIT_TAG 3.0.2
+            GIT_SHALLOW TRUE)
+        FetchContent_MakeAvailable(SFML)
+    endif()
+
+    add_executable(sfml_exercise src/main.cpp)
+    target_link_libraries(sfml_exercise PRIVATE SFML::Graphics)
+    target_compile_definitions(sfml_exercise PRIVATE
+        "ASSET_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets\"")
+endif()
+
+if(BUILD_TESTING)
+    if(NOT GTEST_SOURCE MATCHES "^(AUTO|SYSTEM|FETCH)$")
+        message(FATAL_ERROR "GTEST_SOURCE must be AUTO, SYSTEM, or FETCH")
+    endif()
+    if(NOT GTEST_SOURCE STREQUAL "FETCH")
+        find_package(GTest CONFIG QUIET)
+    endif()
+    if(NOT GTest_FOUND OR GTEST_SOURCE STREQUAL "FETCH")
+        if(GTEST_SOURCE STREQUAL "SYSTEM")
+            message(FATAL_ERROR "Google Test not found. Set GTest_DIR or CMAKE_PREFIX_PATH.")
+        endif()
+        set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+        set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+        FetchContent_Declare(googletest
+            GIT_REPOSITORY https://github.com/google/googletest.git
+            GIT_TAG v1.15.2
+            GIT_SHALLOW TRUE)
+        FetchContent_MakeAvailable(googletest)
+    endif()
+
+    add_executable(exercise_tests tests/movement_test.cpp)
+    target_include_directories(exercise_tests PRIVATE src)
+    target_link_libraries(exercise_tests PRIVATE GTest::gtest_main)
+    include(GoogleTest)
+    gtest_discover_tests(exercise_tests)
+endif()
