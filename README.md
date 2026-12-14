@@ -6,7 +6,13 @@ sprite with the arrow keys and close the window to quit!
 ## Requirements
 
 - CMake 3.24 or newer, Git, and a C++17 compiler.
-- Internet access on the first configure if dependencies are not installed.
+- SFML 3, installed. On Windows, download it from
+  <https://www.sfml-dev.org/download/>, unzip it to `C:/SFML-3.x` (or D:/E:),
+  or set the `SFML_SDK` environment variable to wherever you put it. See
+  [Dependencies](#dependencies) for other options, including letting CMake
+  download it.
+- Internet access on the first configure, to download Google Test if it is not
+  installed.
 - On Linux, SFML's development dependencies. On Ubuntu/Debian:
 
   ```sh
@@ -19,7 +25,7 @@ workload. On macOS, install the Xcode command line tools.
 
 ## Run it
 
-The first configure downloads and builds SFML, which takes a few minutes.
+The first configure downloads Google Test, which takes a minute or so.
 After that, each IDE builds and runs the app with one action:
 
 | Environment | Open | Run |
@@ -72,8 +78,9 @@ repository in place when running it.
 
 ## Dependencies
 
-By default, CMake finds an installed SFML 3 and Google Test first and downloads
-SFML 3.0.2 or Google Test 1.15.2 if either is missing. To use a particular
+CMake uses an installed SFML 3. If it can't find one, it stops and explains how
+to point it at your installation; it does not download SFML unless asked.
+Google Test is used if installed and downloaded (1.15.2) otherwise. To use a particular
 installation, set `CMAKE_PREFIX_PATH`, `SFML_DIR` or `GTest_DIR` when configuring,
 for example:
 
@@ -89,15 +96,20 @@ CMake also looks for an installed SFML 3 in these places:
   `C:/SFML-3.0.2`), newest version first;
 - `/usr/local` and `/usr`, the default Linux install locations.
 
-For SFML, set `-DSFML_SOURCE=SYSTEM` to require an installed package, or
-`-DSFML_SOURCE=FETCH` to force a source build; the default is `AUTO`. Google Test
-has the equivalent `GTEST_SOURCE` setting. CMake's
+`SFML_SOURCE` chooses where SFML comes from:
+
+- `SYSTEM` (default): installed SFML only; configure stops with instructions if
+  none is found.
+- `AUTO`: installed SFML if found, otherwise download and build SFML 3.0.2.
+- `FETCH`: always download and build SFML 3.0.2. This takes several minutes.
+
+Google Test has the equivalent `GTEST_SOURCE` setting, which defaults to `AUTO`. CMake's
 `FETCHCONTENT_SOURCE_DIR_SFML` and `FETCHCONTENT_SOURCE_DIR_GOOGLETEST` can
 point to local source checkouts instead of downloading. SFML is linked
 statically, whether installed or downloaded, so the app needs no SFML DLLs to
 run. Set `-DSFML_STATIC_LIBRARIES=OFF` to use a shared SFML installation
-instead; on Windows its DLLs must then be on `PATH` when running. Use a fresh build directory when changing dependency
-sources or compilers.
+instead; on Windows its DLLs must then be on `PATH` when running. Use a fresh build
+directory when changing dependency sources or compilers.
 
 Set `-DBUILD_TESTING=OFF` to skip Google Test, or `-DBUILD_APP=OFF` to build
 and run the tests without SFML.

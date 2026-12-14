@@ -9,14 +9,17 @@ option(BUILD_APP "Build the SFML application" ON)
 include(CTest)
 include(FetchContent)
 
-set(SFML_SOURCE AUTO CACHE STRING "SFML source: AUTO, SYSTEM, or FETCH")
-set_property(CACHE SFML_SOURCE PROPERTY STRINGS AUTO SYSTEM FETCH)
+# SYSTEM (default): use an installed SFML 3 and stop with instructions if none
+# is found. AUTO: use an installed SFML, else download it. FETCH: always
+# download and build SFML (several minutes).
+set(SFML_SOURCE SYSTEM CACHE STRING "SFML source: SYSTEM, AUTO, or FETCH")
+set_property(CACHE SFML_SOURCE PROPERTY STRINGS SYSTEM AUTO FETCH)
 set(GTEST_SOURCE AUTO CACHE STRING "Google Test source: AUTO, SYSTEM, or FETCH")
 set_property(CACHE GTEST_SOURCE PROPERTY STRINGS AUTO SYSTEM FETCH)
 
 if(BUILD_APP)
     if(NOT SFML_SOURCE MATCHES "^(AUTO|SYSTEM|FETCH)$")
-        message(FATAL_ERROR "SFML_SOURCE must be AUTO, SYSTEM, or FETCH")
+        message(FATAL_ERROR "SFML_SOURCE must be SYSTEM, AUTO, or FETCH")
     endif()
     if(NOT SFML_SOURCE STREQUAL "FETCH")
         # Extra places to look for an installed SFML 3.
@@ -48,7 +51,17 @@ if(BUILD_APP)
     endif()
     if(NOT SFML_FOUND OR SFML_SOURCE STREQUAL "FETCH")
         if(SFML_SOURCE STREQUAL "SYSTEM")
-            message(FATAL_ERROR "SFML 3 not found. Set SFML_DIR or CMAKE_PREFIX_PATH.")
+            message(FATAL_ERROR
+                "SFML 3 was not found. Tell CMake where it is installed, using one of:\n"
+                "  - Set the SFML_SDK environment variable to the SFML folder, e.g.\n"
+                "      setx SFML_SDK C:\\SFML-3.0.2\n"
+                "    then restart your IDE or terminal so it sees the variable.\n"
+                "  - Configure with -DSFML_DIR=<SFML folder>/lib/cmake/SFML\n"
+                "    (or fill in SFML_DIR in your IDE's CMake settings).\n"
+                "  - Unzip SFML 3 to C:/SFML-3.x, D:/SFML-3.x or E:/SFML-3.x.\n"
+                "  SFML 3 is at https://www.sfml-dev.org/download/\n"
+                "Or let CMake download and build SFML 3.0.2 (takes several minutes):\n"
+                "  configure with -DSFML_SOURCE=FETCH")
         endif()
         set(SFML_BUILD_AUDIO OFF CACHE BOOL "" FORCE)
         set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
