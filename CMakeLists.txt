@@ -19,10 +19,31 @@ if(BUILD_APP)
         message(FATAL_ERROR "SFML_SOURCE must be AUTO, SYSTEM, or FETCH")
     endif()
     if(NOT SFML_SOURCE STREQUAL "FETCH")
-        find_package(SFML 3 COMPONENTS Graphics QUIET)
+        # Extra places to look for an installed SFML 3.
+        # Searched before CMake's defaults: the folders named by the SFML_SDK
+        # and SFML environment variables.
+        # Searched after them: SFML-3.* folders at the root of drives C:, D:
+        # and E: (newest version first), then the default Linux prefixes.
+        set(_sfml_hints)
+        foreach(_var SFML_SDK SFML)
+            if(DEFINED ENV{${_var}})
+                file(TO_CMAKE_PATH "$ENV{${_var}}" _path)
+                list(APPEND _sfml_hints "${_path}")
+            endif()
+        endforeach()
+        file(GLOB _sfml_paths LIST_DIRECTORIES true
+            "C:/SFML-3.*" "D:/SFML-3.*" "E:/SFML-3.*")
+        if(_sfml_paths)
+            list(SORT _sfml_paths COMPARE NATURAL ORDER DESCENDING)
+        endif()
+        list(APPEND _sfml_paths /usr/local /usr)
+
+        find_package(SFML 3 COMPONENTS Graphics QUIET
+            HINTS ${_sfml_hints} PATHS ${_sfml_paths})
         if(NOT SFML_FOUND AND NOT DEFINED SFML_STATIC_LIBRARIES AND NOT TARGET SFML::System)
             set(SFML_STATIC_LIBRARIES ON)
-            find_package(SFML 3 COMPONENTS Graphics QUIET)
+            find_package(SFML 3 COMPONENTS Graphics QUIET
+                HINTS ${_sfml_hints} PATHS ${_sfml_paths})
         endif()
     endif()
     if(NOT SFML_FOUND OR SFML_SOURCE STREQUAL "FETCH")

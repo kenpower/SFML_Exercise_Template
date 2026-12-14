@@ -81,6 +81,14 @@ for example:
 cmake -S . -B build -DCMAKE_PREFIX_PATH="/path/to/install"
 ```
 
+CMake also looks for an installed SFML 3 in these places:
+
+- the folders named by the `SFML_SDK` or `SFML` environment variables, which
+  are checked before anywhere else;
+- `SFML-3.*` folders at the root of drives C:, D: and E: (for example
+  `C:/SFML-3.0.2`), newest version first;
+- `/usr/local` and `/usr`, the default Linux install locations.
+
 For SFML, set `-DSFML_SOURCE=SYSTEM` to require an installed package, or
 `-DSFML_SOURCE=FETCH` to force a source build; the default is `AUTO`. Google Test
 has the equivalent `GTEST_SOURCE` setting. CMake's
@@ -100,4 +108,4 @@ and run the tests without SFML.
 - `src/movement.h` contains a small, SFML-independent example to replace or extend.
 - `tests/movement_test.cpp` demonstrates testing that code with Google Test.
 - The **Build and test** GitHub Actions workflow runs only when manually started
-  from the Actions tab; it builds and tests on Linux, macOS, and Windows.
+  from the Actions tab; it builds and tests on Linux and Windows.
