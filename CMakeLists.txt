@@ -38,13 +38,13 @@ if(BUILD_APP)
         endif()
         list(APPEND _sfml_paths /usr/local /usr)
 
+        # Link SFML statically so the app runs without SFML DLLs beside it.
+        # Configure with -DSFML_STATIC_LIBRARIES=OFF to use a shared SFML.
+        if(NOT DEFINED SFML_STATIC_LIBRARIES)
+            set(SFML_STATIC_LIBRARIES ON)
+        endif()
         find_package(SFML 3 COMPONENTS Graphics QUIET
             HINTS ${_sfml_hints} PATHS ${_sfml_paths})
-        if(NOT SFML_FOUND AND NOT DEFINED SFML_STATIC_LIBRARIES AND NOT TARGET SFML::System)
-            set(SFML_STATIC_LIBRARIES ON)
-            find_package(SFML 3 COMPONENTS Graphics QUIET
-                HINTS ${_sfml_hints} PATHS ${_sfml_paths})
-        endif()
     endif()
     if(NOT SFML_FOUND OR SFML_SOURCE STREQUAL "FETCH")
         if(SFML_SOURCE STREQUAL "SYSTEM")
@@ -54,6 +54,7 @@ if(BUILD_APP)
         set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
         set(SFML_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
         set(SFML_BUILD_DOC OFF CACHE BOOL "" FORCE)
+        set(BUILD_SHARED_LIBS OFF)  # static SFML, as for an installed one
         FetchContent_Declare(SFML
             GIT_REPOSITORY https://github.com/SFML/SFML.git
             GIT_TAG 3.0.2

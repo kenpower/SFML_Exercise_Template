@@ -93,10 +93,10 @@ For SFML, set `-DSFML_SOURCE=SYSTEM` to require an installed package, or
 `-DSFML_SOURCE=FETCH` to force a source build; the default is `AUTO`. Google Test
 has the equivalent `GTEST_SOURCE` setting. CMake's
 `FETCHCONTENT_SOURCE_DIR_SFML` and `FETCHCONTENT_SOURCE_DIR_GOOGLETEST` can
-point to local source checkouts instead of downloading. If using a shared SFML
-installation on Windows, its DLLs must be available on `PATH` when running.
-Set `-DSFML_STATIC_LIBRARIES=ON` or `OFF` to explicitly choose an installed
-static or shared SFML. Use a fresh build directory when changing dependency
+point to local source checkouts instead of downloading. SFML is linked
+statically, whether installed or downloaded, so the app needs no SFML DLLs to
+run. Set `-DSFML_STATIC_LIBRARIES=OFF` to use a shared SFML installation
+instead; on Windows its DLLs must then be on `PATH` when running. Use a fresh build directory when changing dependency
 sources or compilers.
 
 Set `-DBUILD_TESTING=OFF` to skip Google Test, or `-DBUILD_APP=OFF` to build
