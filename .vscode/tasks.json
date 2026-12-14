@@ -17,6 +17,53 @@
       "targets": ["sfml_exercise"],
       "group": "build",
       "problemMatcher": []
+    },
+    {
+      "label": "Configure (Release)",
+      "detail": "Configure the release preset into build-release/",
+      "type": "cmake",
+      "command": "configure",
+      "preset": "release",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run sfml_exercise (Release)",
+      "detail": "Build and run an optimised build from build-release/",
+      "type": "cmake",
+      "command": "build",
+      "preset": "release",
+      "targets": ["run"],
+      "dependsOn": "Configure (Release)",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Build sfml_exercise (Release)",
+      "type": "cmake",
+      "command": "build",
+      "preset": "release",
+      "targets": ["sfml_exercise"],
+      "dependsOn": "Configure (Release)",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run tests (Release)",
+      "type": "cmake",
+      "command": "test",
+      "preset": "release",
+      "dependsOn": "Build tests (Release)",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Build tests (Release)",
+      "type": "cmake",
+      "command": "build",
+      "preset": "release",
+      "targets": ["exercise_tests"],
+      "dependsOn": "Configure (Release)",
+      "problemMatcher": []
     }
   ]
 }

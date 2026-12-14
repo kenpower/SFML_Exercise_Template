@@ -43,13 +43,27 @@ and Debug view. `make test` runs the tests, and so does **CMake: Run Tests** in
 VS Code. Visual Studio's Test Explorer shows them when the Google Test adapter
 is installed.
 
+For an optimised build, use the `release` preset. It builds into
+`build-release/`, so it never overwrites the Debug build:
+
+```sh
+cmake --preset release
+cmake --build --preset release --target run
+ctest --preset release
+```
+
+`make PRESET=release` does the same. In VS Code, start **Release
+sfml_exercise** from the Run and Debug view, or run the **Run sfml_exercise
+(Release)** task. In Visual Studio and CLion, pick the **Release** preset.
+
 The executable is always built at `build/bin/sfml_exercise` (`.exe` on
-Windows). It loads the sprite image from this source folder, so keep the
+Windows), or `build-release/bin/sfml_exercise` for the release preset. It loads the sprite image from this source folder, so keep the
 repository in place when running it.
 
 ## How it works
 
-- `CMakePresets.json` defines a `debug` preset that builds into `build/`.
+- `CMakePresets.json` defines a `debug` preset that builds into `build/` and
+  a `release` preset that builds into `build-release/`.
   Visual Studio, VS Code and CLion all read it.
 - The CMake `run` target builds the app and then starts it. The Makefile and
   the VS Code build task both use it.
