@@ -1,7 +1,7 @@
 # SFML Exercise Template
 
 A small C++17 starter with an SFML 3 window, a sprite, and Google Test. Move the
-sprite with the arrow keys and close the window to quit.
+sprite with the arrow keys and close the window to quit!
 
 ## Requirements
 
